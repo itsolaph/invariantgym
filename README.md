@@ -49,9 +49,11 @@ Requires Python 3.12 and [Foundry](https://getfoundry.sh) (`forge` on PATH).
 ```bash
 pip install -e .
 forge build --root template
-PYTHONPATH= python tests/smoke_counter.py
 python tests/test_metrics_survive_drop.py
+python scripts/time_grader.py data/base_gemma26b.jsonl --parallel 4   # regrade recorded suites
 ```
+
+`tests/smoke_counter.py` and `tests/smoke_halo_env.py` need Halo installed (see below).
 
 The first `forge build` downloads solc 0.8.28; grading itself runs offline.
 
