@@ -65,7 +65,8 @@ def run_episode(target: Target, killable, args, sample: int, key: str) -> dict:
             "killed_ids": list(res.killed) if res and res.passed_original else [],
             "first_turn_stage": stages[0] if stages else None,
             "reward": objective + sum(shaping.values()), "secs": round(time.time() - t0, 1),
-            "code": code, "feedback": res.feedback[:1500] if res else None}
+            "code": code, "feedback": res.feedback[:1500] if res else None,
+            **({"messages": msgs} if getattr(args, "save_messages", False) else {})}
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -98,6 +99,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", default="")
     ap.add_argument("--ignore-killable", action="store_true", help="grade every mutant (calibration runs)")
+    ap.add_argument("--save-messages", action="store_true", help="keep the full chat (teacher distillation)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     key = os.environ.get(a.key_env) or ""
