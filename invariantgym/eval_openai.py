@@ -23,7 +23,7 @@ from .grader import Target, extract_solidity, grade
 
 
 def chat(base_url: str, key: str, model: str, messages: list[dict], max_tokens: int, temperature: float,
-         extra: dict | None = None, retries: int = 3) -> str:
+         extra: dict | None = None, retries: int = 6) -> str:
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature, **(extra or {})}
     err = None
     for i in range(retries):
@@ -34,7 +34,7 @@ def chat(base_url: str, key: str, model: str, messages: list[dict], max_tokens: 
             return r["choices"][0]["message"].get("content") or ""
         except Exception as e:  # noqa: BLE001 - network flake, retried
             err = e
-            time.sleep(3 * (i + 1))
+            time.sleep(min(180, 5 * 2 ** i))  # covers rate limits and a prepaid balance refilling
     raise RuntimeError(f"chat failed: {err}")
 
 
