@@ -609,7 +609,7 @@ def build_targets(verify: bool) -> None:
             "split": "real_bugs",
             "file_name": fname,
             "source": src,
-            "prompt_files": [[fname, src]],
+            "prompt_files": [],
             "spec": "",
             "mutate": mutate,
             "solc": "0.8.28",
