@@ -1,0 +1,11 @@
+{
+ "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+ "episodes": 40,
+ "first_try_compile": 0.15,
+ "first_try_pass": 0.0,
+ "compile": 0.7,
+ "pass": 0.1,
+ "kill_rate_all": 0.1,
+ "kill_rate_if_pass": 1.0,
+ "mean_reward": 0.08575
+}

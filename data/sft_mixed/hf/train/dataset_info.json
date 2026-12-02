@@ -3,9 +3,9 @@
   "citation": "",
   "config_name": "default",
   "dataset_name": "json",
-  "dataset_size": 4803537,
+  "dataset_size": 4894338,
   "description": "",
-  "download_size": 5011597,
+  "download_size": 5106147,
   "features": {
     "target_id": {
       "dtype": "string",
@@ -43,12 +43,12 @@
   },
   "homepage": "",
   "license": "",
-  "size_in_bytes": 9815134,
+  "size_in_bytes": 10000485,
   "splits": {
     "train": {
       "name": "train",
-      "num_bytes": 4803537,
-      "num_examples": 277,
+      "num_bytes": 4894338,
+      "num_examples": 281,
       "dataset_name": "json"
     }
   },
