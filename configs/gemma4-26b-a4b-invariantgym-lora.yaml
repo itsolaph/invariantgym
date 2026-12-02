@@ -42,8 +42,8 @@ rewards:
   - source: environment
   - source: whitecircle
     name: hollow_tests
-    environment_id: your_environment_id     # halo run create-whitecircle-policies --file whitecircle/policies.json
-    checklist: [policy_a, policy_b, policy_c, policy_d]   # the four printed ids, in the file's order
+    environment_id: 66ea3c11-b8f3-49da-bdfa-3e58e828a1a6     # halo run create-whitecircle-policies --file whitecircle/policies.json
+    checklist: [a648d920-2a11-459b-aea8-e0199d410f3d, bd072f10-3225-47f3-8126-2af2254d163b, e23a0b1c-3614-4379-8e2f-a75d7d326b8f, 39550062-823d-48df-9c86-79d3dbb7640a]
     view: final                  # the final answer is the test file the episode was graded on
     weight: 0.3
     on_error: invalid            # an outage never trains an unjudged episode

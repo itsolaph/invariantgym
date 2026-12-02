@@ -1,0 +1,61 @@
+{
+  "builder_name": "json",
+  "citation": "",
+  "config_name": "default",
+  "dataset_name": "json",
+  "dataset_size": 4803537,
+  "description": "",
+  "download_size": 5011597,
+  "features": {
+    "target_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "family": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "teacher": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "turns": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "kill_rate": {
+      "dtype": "float64",
+      "_type": "Value"
+    },
+    "messages": {
+      "feature": {
+        "role": {
+          "dtype": "string",
+          "_type": "Value"
+        },
+        "content": {
+          "dtype": "string",
+          "_type": "Value"
+        }
+      },
+      "_type": "List"
+    }
+  },
+  "homepage": "",
+  "license": "",
+  "size_in_bytes": 9815134,
+  "splits": {
+    "train": {
+      "name": "train",
+      "num_bytes": 4803537,
+      "num_examples": 277,
+      "dataset_name": "json"
+    }
+  },
+  "version": {
+    "version_str": "0.0.0",
+    "major": 0,
+    "minor": 0,
+    "patch": 0
+  }
+}

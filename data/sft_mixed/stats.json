@@ -1,0 +1,38 @@
+{
+ "episodes_seen": 745,
+ "kept": 288,
+ "train_rows": 277,
+ "val_rows": 11,
+ "targets": 156,
+ "val_targets": 7,
+ "multi_turn": 167,
+ "general_added": 39,
+ "raw_per_family": {
+  "bitset_flags": 26,
+  "checkpoint_history": 12,
+  "min_heap": 25,
+  "multiset_counter": 24,
+  "quota_ledger": 34,
+  "rate_limiter": 26,
+  "ring_queue": 27,
+  "sorted_set": 28,
+  "versioned_kv": 21,
+  "vesting_schedule": 31
+ },
+ "per_family": {
+  "bitset_flags": 26,
+  "checkpoint_history": 12,
+  "general": 39,
+  "min_heap": 25,
+  "multiset_counter": 24,
+  "quota_ledger": 30,
+  "rate_limiter": 26,
+  "ring_queue": 27,
+  "sorted_set": 28,
+  "versioned_kv": 21,
+  "vesting_schedule": 30
+ },
+ "teachers": [
+  "qwen/qwen3-coder"
+ ]
+}
