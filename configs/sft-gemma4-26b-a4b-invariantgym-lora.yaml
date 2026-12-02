@@ -12,6 +12,7 @@ attn_implementation: sdpa
 # --- Dataset ---
 dataset: ./data/sft_mixed/hf
 conversation_field: messages
+assistant_message_template: "<|turn>model\n"
 
 # --- LoRA ---
 use_peft: true
