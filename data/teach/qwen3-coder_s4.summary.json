@@ -1,0 +1,11 @@
+{
+ "model": "qwen/qwen3-coder",
+ "episodes": 65,
+ "first_try_compile": 0.6307692307692307,
+ "first_try_pass": 0.2153846153846154,
+ "compile": 0.9538461538461539,
+ "pass": 0.5384615384615384,
+ "kill_rate_all": 0.5333333333333333,
+ "kill_rate_if_pass": 0.9904761904761905,
+ "mean_reward": 0.5951794871794872
+}

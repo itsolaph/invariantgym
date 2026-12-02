@@ -1,0 +1,22 @@
+{
+ "episodes_seen": 745,
+ "kept": 254,
+ "targets": 158,
+ "val_targets": 7,
+ "multi_turn": 170,
+ "per_family": {
+  "bitset_flags": 26,
+  "checkpoint_history": 12,
+  "min_heap": 25,
+  "multiset_counter": 24,
+  "quota_ledger": 34,
+  "rate_limiter": 26,
+  "ring_queue": 27,
+  "sorted_set": 28,
+  "versioned_kv": 21,
+  "vesting_schedule": 31
+ },
+ "teachers": [
+  "qwen/qwen3-coder"
+ ]
+}
