@@ -51,8 +51,12 @@ class Client:
         self.url, self.model, self.key = base_url.rstrip("/") + "/chat/completions", model, key
 
     def chat(self, messages: list[dict], max_tokens: int, temperature: float, seed: int) -> str:
+        # Thinking off for every model: with it on, Gemma 4 spends the 16k budget reasoning and a quarter of
+        # first turns end with no code at all (see README, "thinking mode"). IGYM_THINKING=1 turns it back on.
+        think = os.environ.get("IGYM_THINKING", "0") == "1"
         body = json.dumps({"model": self.model, "messages": messages, "max_tokens": max_tokens,
-                           "temperature": temperature, "seed": seed}).encode()
+                           "temperature": temperature, "seed": seed,
+                           "chat_template_kwargs": {"enable_thinking": think}}).encode()
         headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {self.key}"} if self.key else {})}
         for attempt in range(4):
             try:
