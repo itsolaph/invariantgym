@@ -70,11 +70,14 @@ class Client:
         return ""
 
 
+SYSTEM_EXTRA = ""   # --system-extra FILE: appended to the system prompt (the prompted-baseline arm)
+
+
 def episode(client: Client, path: Path, seed: int) -> dict:
     d = json.loads(path.read_text())
     t = Target.from_json(d)
     mids = protocol.sample_mutants(t, MUTANTS, zlib.crc32(t.target_id.encode()), d.get("killable"))
-    msgs = [{"role": "system", "content": protocol.SYSTEM_PROMPT}, {"role": "user", "content": protocol.user_prompt(t)}]
+    msgs = [{"role": "system", "content": protocol.SYSTEM_PROMPT + SYSTEM_EXTRA}, {"role": "user", "content": protocol.user_prompt(t)}]
     stages, res, code, t0 = [], None, None, time.time()
     for turn in range(MAX_TURNS):
         # seed 0/1/2 -> the same decoding seeds as the numbers reported in the writeup
@@ -154,8 +157,12 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="first N targets per split (smoke test)")
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--general", action="store_true", help="also run the GSM8K/MMLU drift check")
+    ap.add_argument("--system-extra", default="", help="file appended to the system prompt (prompted baseline)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    global SYSTEM_EXTRA
+    if a.system_extra:
+        SYSTEM_EXTRA = "\n\n" + Path(a.system_extra).read_text().strip()
 
     client = Client(a.base_url, a.model, a.key)
     out = Path(a.out)
@@ -163,7 +170,7 @@ def main():
     splits = {s: [ROOT / p for p in SPLITS[s]] for s in a.splits.split(",") if s}
     if a.targets:
         splits["extra"] = [Path(a.targets)]
-    summary = {"model": a.model, "label": a.label or a.model, "seed": a.seed,
+    summary = {"model": a.model, "label": a.label or a.model, "seed": a.seed, "system_extra": a.system_extra,
                "settings": {"temperature": TEMPERATURE, "max_tokens": MAX_TOKENS, "max_turns": MAX_TURNS,
                             "mutants": MUTANTS}, "splits": {}}
     t0 = time.time()
