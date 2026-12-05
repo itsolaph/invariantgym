@@ -23,7 +23,9 @@ Writes <out>/<split>.jsonl (one row per episode) and <out>/summary.json. The hea
 from __future__ import annotations
 
 import argparse
+import collections
 import concurrent.futures as cf
+import threading
 import json
 import os
 import random
@@ -49,6 +51,13 @@ TEMPERATURE, MAX_TOKENS, MAX_TURNS, MUTANTS = 0.6, 16384, 3, 24
 class Client:
     def __init__(self, base_url: str, model: str, key: str = ""):
         self.url, self.model, self.key = base_url.rstrip("/") + "/chat/completions", model, key
+        # diagnostics: finish reasons, empty answers and request errors (read by general_check)
+        self.stats, self._lock = collections.Counter(), threading.Lock()
+        self.timeout = int(os.environ.get("IGYM_TIMEOUT", "900"))
+
+    def _count(self, *keys):
+        with self._lock:
+            self.stats.update(keys)
 
     def chat(self, messages: list[dict], max_tokens: int, temperature: float, seed: int) -> str:
         # Thinking off for every model: with it on, Gemma 4 spends the 16k budget reasoning and a quarter of
@@ -61,10 +70,15 @@ class Client:
         for attempt in range(4):
             try:
                 req = urllib.request.Request(self.url, data=body, headers=headers)
-                with urllib.request.urlopen(req, timeout=900) as r:
-                    return json.loads(r.read())["choices"][0]["message"].get("content") or ""
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    ch = json.loads(r.read())["choices"][0]
+                content = ch["message"].get("content") or ""
+                self._count(f"finish_{ch.get('finish_reason')}", *(["empty_content"] if not content.strip() else []))
+                return content
             except Exception:  # noqa: BLE001 - server hiccup: retried, then scored as no answer
+                self._count("request_error")
                 if attempt == 3:
+                    self._count("gave_up")
                     return ""
                 time.sleep(5 * (attempt + 1))
         return ""

@@ -189,6 +189,7 @@ def main():
                "max_tokens_override": a.max_tokens}
     t0 = time.time()
     for name in a.only.split(","):
+        client.stats.clear()
         rows = {"gsm8k": lambda: run_gsm8k(client, a.gsm8k, a.workers),
                 "mmlu": lambda: run_mmlu(client, a.mmlu, a.workers),
                 "ifeval": lambda: run_ifeval(client, a.ifeval, a.workers),
@@ -199,6 +200,7 @@ def main():
                              "prompt_loose": sum(r["loose"] for r in rows) / len(rows)}
         else:
             summary[name] = {"n": len(rows), "acc": sum(r["ok"] for r in rows) / len(rows)}
+        summary[name]["calls"] = dict(client.stats)
         print(name, json.dumps(summary[name]), flush=True)
     summary["secs"] = round(time.time() - t0)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
