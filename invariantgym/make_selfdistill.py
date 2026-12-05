@@ -7,6 +7,11 @@ into supervised rows, keeping only episodes whose final test file is verified ag
   python -m invariantgym.make_selfdistill regrade --episodes data/selfdistill/episodes.jsonl --jobs 4
   python -m invariantgym.make_selfdistill build   --episodes data/selfdistill/episodes.jsonl --out data/selfdistill
 
+Round 2 adds episodes the round-1 model played itself (`invariantgym.selfdistill_rollout`), which arrive already
+graded on the same per-target mutant sample:
+
+  python -m invariantgym.make_selfdistill import-rollouts --rollouts ROLLOUT.jsonl [...] --episodes EPISODES.jsonl
+
 Row kinds written by `build`:
   first_shot  system + contract prompt -> the final passing file. The failed attempts and the compiler feedback
               are dropped, so the model is taught to write the passing file on its first turn.
@@ -158,6 +163,34 @@ def regrade(episodes_path: str, jobs: int) -> dict:
     return {"distinct_files": len(done), "stages": dict(c), "passed": sum(r["passed"] for r in done.values())}
 
 
+def import_rollouts(paths: list[str], episodes_path: str, run: str) -> dict:
+    """Append the passing episodes of `selfdistill_rollout` files to an episodes file. Their grade was computed in
+    the rollout by the same grader on the same per-target mutant sample `regrade` uses, so it is written to the
+    regrade cache as is and those files are not graded a second time."""
+    stats: Counter = Counter()
+    ep = Path(episodes_path)
+    ep.parent.mkdir(parents=True, exist_ok=True)
+    with ep.open("a", encoding="utf-8") as fe, ep.with_suffix(".regrade.jsonl").open("a", encoding="utf-8") as fc:
+        for path in paths:
+            for line in Path(path).read_text().splitlines():
+                r = json.loads(line)
+                stats["rollouts"] += 1
+                if family_of(r["target_id"]) in HELDOUT_FAMILIES:
+                    raise SystemExit(f"held-out family in rollout file: {r['target_id']}")
+                if not r["passed"] or not r["code"] or not r["messages"]:
+                    stats["skipped_no_passing_suite"] += 1
+                    continue
+                h = code_hash(r["code"])
+                fe.write(json.dumps({"run": run, "step": int(r["seed"]), "target_id": r["target_id"],
+                                     "turns": r["turns"], "logged_objective": r["kill_rate"], "logged_policy": None,
+                                     "code_hash": h, "code": r["code"], "messages": r["messages"]}) + "\n")
+                fc.write(json.dumps({"target_id": r["target_id"], "code_hash": h, "stage": "graded", "passed": True,
+                                     "kill_rate": r["kill_rate"], "killed": r["killed"], "mutants": r["graded"],
+                                     "guard": r.get("guard", []), "graded_in": "rollout"}) + "\n")
+                stats["kept"] += 1
+    return dict(stats)
+
+
 def build(episodes_path: str, out_dir: str, min_kill: float, min_policy: float, per_target: int,
           repair_per_target: int, max_chars: int, general_jsonl: str, general_ratio: float, val_frac: float,
           seed: int) -> dict:
@@ -201,9 +234,9 @@ def build(episodes_path: str, out_dir: str, min_kill: float, min_policy: float, 
 
     rows = []
     for tid in tids:
-        target, _ = load_target(targets[tid])
-        prompt = protocol.user_prompt(target)
         eps = sorted(by_target[tid].values(), key=lambda e: (-e["kill_rate"], e["turns"], len(e["code"]), e["code_hash"]))
+        # a target drawn only for a rollout job is not in the repo: its episodes carry the prompt they were given
+        prompt = protocol.user_prompt(load_target(targets[tid])[0]) if tid in targets else eps[0]["messages"][0]["content"]
         base = {"target_id": tid, "family": family_of(tid)}
         fits = [e for e in eps if len(protocol.SYSTEM_PROMPT) + len(prompt) + len(e["code"]) <= max_chars]
         drop["row_over_max_chars"] += len(eps) - len(fits)
@@ -215,6 +248,7 @@ def build(episodes_path: str, out_dir: str, min_kill: float, min_policy: float, 
                                       {"role": "user", "content": prompt},
                                       {"role": "assistant", "content": answer}]})
         repairs = [e for e in eps if e["turns"] > 1 and
+                   all(m["content"].strip() for m in e["messages"] if m["role"] == "assistant") and
                    len(protocol.SYSTEM_PROMPT) + sum(len(m["content"]) for m in e["messages"]) <= max_chars]
         for e in repairs[:repair_per_target]:
             msgs = [{"role": "system", "content": protocol.SYSTEM_PROMPT}, {"role": "user", "content": prompt}]
@@ -285,6 +319,10 @@ def main():
     a = sub.add_parser("regrade")
     a.add_argument("--episodes", default="data/selfdistill/episodes.jsonl")
     a.add_argument("--jobs", type=int, default=4)
+    a = sub.add_parser("import-rollouts")
+    a.add_argument("--rollouts", nargs="+", required=True, help="files written by invariantgym.selfdistill_rollout")
+    a.add_argument("--episodes", required=True, help="episodes file to append to")
+    a.add_argument("--run", default="selfdistill-r1-rollout")
     a = sub.add_parser("build")
     a.add_argument("--episodes", default="data/selfdistill/episodes.jsonl")
     a.add_argument("--out", default="data/selfdistill")
@@ -306,6 +344,8 @@ def main():
         print(json.dumps(extract(args.runs, args.out), indent=1))
     elif args.cmd == "regrade":
         print(json.dumps(regrade(args.episodes, args.jobs), indent=1))
+    elif args.cmd == "import-rollouts":
+        print(json.dumps(import_rollouts(args.rollouts, args.episodes, args.run), indent=1))
     else:
         stats = build(args.episodes, args.out, args.min_kill, args.min_policy, args.per_target,
                       args.repair_per_target, args.max_chars, args.general_jsonl, args.general_ratio,
