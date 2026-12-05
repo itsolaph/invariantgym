@@ -15,7 +15,7 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 BASE=google/gemma-4-26B-A4B-it
-ADAPTER=olaphlol/invariantgym-gemma4-26b-grpo
+ADAPTER=olaphlol/invariantgym-gemma4-26b-selfdistill
 model=tuned; seed=0; out=""; splits="unseen_families,curated,real_bugs"; fresh=""; limit=0; general=""; url=""
 while [ $# -gt 0 ]; do
   case "$1" in
