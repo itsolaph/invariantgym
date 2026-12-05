@@ -50,6 +50,7 @@ Requires Python 3.12 and [Foundry](https://getfoundry.sh) (`forge` on PATH).
 pip install -e .
 forge build --root template
 python tests/test_metrics_survive_drop.py
+python tests/test_layout_parity.py   # the pass stage (src/) and the kill stage (mut/) must run a test the same way
 python scripts/time_grader.py data/base_gemma26b.jsonl --parallel 4   # regrade recorded suites
 ```
 
