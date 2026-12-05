@@ -48,6 +48,11 @@ MUTANTS_PER_EPISODE = 24
 
 
 def train_targets() -> dict[str, Path]:
+    arc = ROOT / "targets" / "train_targets.tar.gz"   # the Halo copy ships the training targets packed (< 10 MB)
+    if arc.exists() and not any((ROOT / d).is_dir() for d in TRAIN_DIRS):
+        import tarfile
+        with tarfile.open(arc) as tf:
+            tf.extractall(ROOT, filter="data")
     out = {}
     for d in TRAIN_DIRS:
         for p in sorted((ROOT / d).glob("*.json")):
