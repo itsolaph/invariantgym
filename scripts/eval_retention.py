@@ -238,8 +238,8 @@ def main() -> None:
         raise SystemExit("--model is required unless --self-test is set")
 
     key = os.environ.get(a.key_env) or ""
-    if not key and Path(os.path.expanduser("~/.hermes/.env")).exists():
-        for line in open(os.path.expanduser("~/.hermes/.env"), encoding="utf-8"):
+    if not key and Path(".env").exists():
+        for line in open(".env", encoding="utf-8"):
             if line.startswith(a.key_env + "="):
                 key = line.split("=", 1)[1].strip().strip('"')
 

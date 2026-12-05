@@ -103,8 +103,8 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     key = os.environ.get(a.key_env) or ""
-    if not key and Path(os.path.expanduser("~/.hermes/.env")).exists():
-        for line in open(os.path.expanduser("~/.hermes/.env")):
+    if not key and Path(".env").exists():
+        for line in open(".env"):
             if line.startswith(a.key_env + "="):
                 key = line.split("=", 1)[1].strip().strip('"')
     files = sorted(p for t in a.targets.split(",") for p in Path(t).rglob("*.json"))
