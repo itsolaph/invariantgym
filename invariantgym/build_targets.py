@@ -139,6 +139,9 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
     a = ap.parse_args()
+    lib = Path(a.corpus) / "lib"   # forge-std lives in template/lib; linked at run time, the repo holds no symlinks
+    if not lib.exists() and not lib.is_symlink():
+        lib.symlink_to(Path(os.path.relpath(Path(__file__).resolve().parents[1] / "template" / "lib", Path(a.corpus).resolve())))
     entries = json.loads(Path(a.manifest).read_text())
     if a.only:
         keep = set(a.only.split(","))
