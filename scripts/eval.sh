@@ -11,7 +11,9 @@
 # --splits LIST (unseen_families,curated,real_bugs), --fresh A:B (draw new targets from the 4 held-out
 # generator families with seeds A..B-1 and score only those), --limit N (smoke test), --general (GSM8K/MMLU),
 # --base-url URL (skip vLLM, use a running OpenAI-compatible server), --adapter REPO (Hub adapter for --model tuned,
-# default below), --adapter-dir DIR (a local adapter instead, for example the output of scripts/train_e2.sh).
+# default below), --adapter-dir DIR (a local adapter instead, for example the output of scripts/train_e2.sh),
+# --system-extra FILE (append FILE to the system prompt; with --model base and prompts/strong_baseline.md this is
+# the prompted baseline).
 #
 # tuned is the submitted adapter: ck12 plus one epoch of SMPO, stacked into one rank-128 LoRA (scripts/train_e2.sh).
 # ck12 is the rank-64 SFT adapter it builds on (scripts/train.sh). Either is served as the LoRA "tuned" with
@@ -23,7 +25,7 @@ BASE=google/gemma-4-26B-A4B-it
 ADAPTER=olaphlol/invariantgym-gemma4-26b-smpo
 CK12=olaphlol/invariantgym-gemma4-26b-selfdistill
 model=tuned; seed=0; out=""; splits="unseen_families,curated,real_bugs"; fresh=""; limit=0; general=""; url=""
-adir=""
+adir=""; sx=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --model) model=$2; shift ;;
@@ -36,6 +38,7 @@ while [ $# -gt 0 ]; do
     --base-url) url=$2; shift ;;
     --adapter) ADAPTER=$2; shift ;;
     --adapter-dir) adir=$(cd "$2" && pwd); shift ;;
+    --system-extra) sx=$2; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -45,6 +48,10 @@ case "$model" in
   ck12) ADAPTER=$CK12 ;;
   *) echo "--model must be base, tuned or ck12" >&2; exit 2 ;;
 esac
+if [ -n "$sx" ]; then
+  [ -f "$sx" ] || { echo "--system-extra: no such file: $sx" >&2; exit 2; }
+  sx=$(cd "$(dirname "$sx")" && pwd)/$(basename "$sx")
+fi
 out=${out:-results/${model}_s${seed}}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -63,6 +70,7 @@ if [ -n "$fresh" ]; then
     --split fresh --out "$out/targets" --jobs "$(nproc)"
   extra=(--targets "$out/targets/fresh"); splits=""
 fi
+[ -z "$sx" ] || extra+=(--system-extra "$sx")
 
 # 3. Serve the model unless a server was given
 served=$BASE
